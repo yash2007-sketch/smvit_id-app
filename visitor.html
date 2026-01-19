@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Visitor Entry ID</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;text-align:center;margin:0}
+.card{width:340px;margin:20px auto;background:#fff;padding:15px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+input,select,button{width:100%;padding:10px;margin:6px 0}
+button{background:#004aad;color:#fff;border:none}
+video,img{width:100%;border-radius:8px}
+#idCard{display:none;position:relative}
+.watermark{position:absolute;opacity:.08;width:200px;top:40%;left:50%;transform:translate(-50%,-50%)}
+</style>
+</head>
+
+<body>
+
+<!-- FORM -->
+<div class="card" id="formPage">
+  <h3>Visitor Entry</h3>
+
+  <input id="fullName" placeholder="Visitor Name">
+  <input id="mobile" placeholder="Mobile Number">
+  <input id="purpose" placeholder="Purpose of Visit">
+
+  <select id="meet">
+    <option value="">Whom to Meet</option>
+    <option>Student</option>
+    <option>Faculty</option>
+    <option>Department</option>
+  </select>
+
+  <video id="video" autoplay playsinline></video>
+  <button type="button" onclick="openCamera()">Open Camera</button>
+  <button type="button" onclick="capturePhoto()">Capture Photo</button>
+
+  <button type="button" onclick="generateID()">Generate Visitor ID</button>
+</div>
+
+<!-- ID CARD -->
+<div class="card" id="idCard">
+  <img src="smvit-logo.png" class="watermark">
+
+  <h3>SMVIT VISITOR PASS</h3>
+  <img id="photo">
+
+  <p id="outName"></p>
+  <p id="outMobile"></p>
+  <p id="outPurpose"></p>
+  <p id="outMeet"></p>
+
+  <div id="qrcode"></div>
+
+  <button onclick="downloadPDF()">Download PDF</button>
+</div>
+
+<script>
+let stream;
+let photoData="";
+
+/* CAMERA */
+function openCamera(){
+  navigator.mediaDevices.getUserMedia({video:true})
+  .then(s=>{stream=s;video.srcObject=s})
+  .catch(()=>alert("Allow camera permission"));
+}
+
+function capturePhoto(){
+  const c=document.createElement("canvas");
+  c.width=video.videoWidth;
+  c.height=video.videoHeight;
+  c.getContext("2d").drawImage(video,0,0);
+  photoData=c.toDataURL("image/png");
+  photo.src=photoData;
+  stream.getTracks().forEach(t=>t.stop());
+}
+
+/* GENERATE ID */
+function generateID(){
+  const name=fullName.value;
+  const mob=mobile.value;
+  const purp=purpose.value;
+  const meetVal=meet.value;
+
+  if(!name||!mob||!purp||!meetVal){
+    alert("Fill all fields");
+    return;
+  }
+
+  formPage.style.display="none";
+  idCard.style.display="block";
+
+  outName.innerText="Name: "+name;
+  outMobile.innerText="Mobile: "+mob;
+  outPurpose.innerText="Purpose: "+purp;
+  outMeet.innerText="Meet: "+meetVal;
+
+  qrcode.innerHTML="";
+  new QRCode(qrcode,{
+    text:`Issued By: Sir MVIT
+Role: Visitor
+Name: ${name}
+Mobile: ${mob}
+Purpose: ${purp}
+Meet: ${meetVal}
+Issued On: ${new Date().toLocaleString()}`,
+    width:160,
+    height:160
+  });
+}
+
+/* PDF */
+function downloadPDF(){
+  html2pdf().from(idCard).save("Visitor_Pass.pdf");
+}
+</script>
+
+</body>
+</html>

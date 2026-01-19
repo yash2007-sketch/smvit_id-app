@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Form</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;text-align:center}
+.card{width:340px;margin:20px auto;background:#fff;padding:15px;border-radius:10px}
+input,button{width:100%;padding:10px;margin:6px 0}
+button{background:#004aad;color:white;border:none}
+video,img{width:100%;border-radius:8px}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="form">
+  <h3>Student Details</h3>
+  <input id="fullName" placeholder="Full Name">
+  <input id="idNumber" placeholder="USN">
+  <input id="department" placeholder="Branch">
+
+  <video id="video" autoplay playsinline></video>
+  <button type="button" onclick="openCam()">Open Camera</button>
+  <button type="button" onclick="capture()">Capture Photo</button>
+
+  <button type="button" onclick="generate()">Generate ID</button>
+</div>
+
+<div class="card" id="id" style="display:none">
+  <img src="smvit-logo.png" style="opacity:.1;position:absolute;width:200px;left:70px">
+  <img id="photo">
+  <p id="oName"></p>
+  <p id="oID"></p>
+  <p id="oDept"></p>
+  <div id="qr"></div>
+  <button onclick="pdf()">Download PDF</button>
+</div>
+
+<script>
+let stream,photoData="";
+
+function openCam(){
+  navigator.mediaDevices.getUserMedia({video:true})
+  .then(s=>{stream=s;video.srcObject=s})
+  .catch(()=>alert("Allow camera"));
+}
+
+function capture(){
+  const c=document.createElement("canvas");
+  c.width=video.videoWidth;
+  c.height=video.videoHeight;
+  c.getContext("2d").drawImage(video,0,0);
+  photoData=c.toDataURL();
+  photo.src=photoData;
+  stream.getTracks().forEach(t=>t.stop());
+}
+
+function generate(){
+  if(!fullName.value||!idNumber.value||!department.value){
+    alert("Fill all fields");return;
+  }
+
+  form.style.display="none";
+  id.style.display="block";
+
+  oName.innerText="Name: "+fullName.value;
+  oID.innerText="USN: "+idNumber.value;
+  oDept.innerText="Branch: "+department.value;
+
+  new QRCode(qr,{
+    text:`Issued By: Sir MVIT
+Role: Student
+Name: ${fullName.value}
+USN: ${idNumber.value}
+Branch: ${department.value}
+Issued: ${new Date().toLocaleString()}`,
+    width:150,height:150
+  });
+}
+
+function pdf(){
+  html2pdf().from(id).save("Student_ID.pdf");
+}
+</script>
+
+</body>
+</html>

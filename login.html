@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7}
+.card{width:300px;margin:80px auto;background:#fff;padding:20px;border-radius:10px}
+input,button{width:100%;padding:10px;margin:8px 0}
+button{background:#004aad;color:white;border:none}
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h3 id="title"></h3>
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="msg" style="color:red"></p>
+</div>
+
+<script>
+const role=new URLSearchParams(location.search).get("role");
+title.innerText=role.toUpperCase()+" LOGIN";
+
+firebase.initializeApp({
+ 
+    apiKey: "AIzaSyD3Qxg0VgWe_LUpx54jv1XVz8zVWIV6140",
+    authDomain: "smvit-id.firebaseapp.com",
+    projectId: "smvit-id",
+    storageBucket: "smvit-id.firebasestorage.app",
+    messagingSenderId: "40996405377",
+    appId: "1:40996405377:web:fde32e77da865579e20d80",
+    measurementId: "G-SXE6LSDV8H"
+}
+)
+
+function login(){
+  firebase.auth()
+  .signInWithEmailAndPassword(email.value,password.value)
+  .then(()=>{
+    location.href=role+".html";
+  })
+  .catch(e=>msg.innerText=e.message);
+}
+</script>
+</body>
+</html>

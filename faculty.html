@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Faculty Virtual ID</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;text-align:center;margin:0}
+.card{width:340px;margin:20px auto;background:#fff;padding:15px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+input,button{width:100%;padding:10px;margin:6px 0}
+button{background:#004aad;color:#fff;border:none}
+video,img{width:100%;border-radius:8px}
+#idCard{display:none;position:relative}
+.watermark{position:absolute;opacity:.08;width:200px;top:40%;left:50%;transform:translate(-50%,-50%)}
+</style>
+</head>
+
+<body>
+
+<!-- FORM -->
+<div class="card" id="formPage">
+  <h3>Faculty Details</h3>
+
+  <input id="fullName" placeholder="Full Name">
+  <input id="empID" placeholder="Employee ID">
+  <input id="department" placeholder="Department">
+  <input id="designation" placeholder="Designation">
+
+  <video id="video" autoplay playsinline></video>
+  <button type="button" onclick="openCamera()">Open Camera</button>
+  <button type="button" onclick="capturePhoto()">Capture Photo</button>
+
+  <button type="button" onclick="generateID()">Generate Faculty ID</button>
+</div>
+
+<!-- ID CARD -->
+<div class="card" id="idCard">
+  <img src="smvit-logo.png" class="watermark">
+
+  <h3>SMVIT FACULTY ID</h3>
+  <img id="photo">
+
+  <p id="outName"></p>
+  <p id="outID"></p>
+  <p id="outDept"></p>
+  <p id="outDesig"></p>
+
+  <div id="qrcode"></div>
+
+  <button onclick="downloadPDF()">Download PDF</button>
+</div>
+
+<script>
+let stream;
+let photoData="";
+
+/* CAMERA */
+function openCamera(){
+  navigator.mediaDevices.getUserMedia({video:true})
+  .then(s=>{stream=s;video.srcObject=s})
+  .catch(()=>alert("Please allow camera permission"));
+}
+
+function capturePhoto(){
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  photoData=canvas.toDataURL("image/png");
+  photo.src=photoData;
+  stream.getTracks().forEach(t=>t.stop());
+}
+
+/* GENERATE ID */
+function generateID(){
+  const name=fullName.value;
+  const id=empID.value;
+  const dept=department.value;
+  const desig=designation.value;
+
+  if(!name||!id||!dept||!desig){
+    alert("Fill all fields");
+    return;
+  }
+
+  formPage.style.display="none";
+  idCard.style.display="block";
+
+  outName.innerText="Name: "+name;
+  outID.innerText="Employee ID: "+id;
+  outDept.innerText="Department: "+dept;
+  outDesig.innerText="Designation: "+desig;
+
+  qrcode.innerHTML="";
+  new QRCode(qrcode,{
+    text:`Issued By: Sir MVIT
+Role: Faculty
+Name: ${name}
+Employee ID: ${id}
+Department: ${dept}
+Designation: ${desig}
+Issued On: ${new Date().toLocaleString()}`,
+    width:160,
+    height:160
+  });
+}
+
+/* PDF */
+function downloadPDF(){
+  html2pdf().from(idCard).save("Faculty_ID.pdf");
+}
+</script>
+
+</body>
+</html>
